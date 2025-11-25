@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Al-Huda Automotive — Premium Fuel, Parts & Service Center</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <!-- Google Font: Inter (Modern default) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- AOS Library for Scroll Animations -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <style>
+    :root{
+      /* Deepening the color palette for a more premium look */
+      --color-primary: #f97316; /* Tailwind orange-600 */
+      --color-secondary: #facc15; /* Tailwind yellow-400 */
+      --color-accent: #dc2626; /* Tailwind red-600 */
+      --text-dark: #1e293b; /* Tailwind slate-800 */
+      --bg-light: #f8fafc; /* Tailwind slate-50 */
+      --glass: rgba(255,255,255,0.85);
+      --shadow-color: rgba(26, 26, 26, 0.08);
+    }
+
+    body{
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-light);
+      color: var(--text-dark);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+      /* Prevent text selection and right-click */
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    /* Allow text selection in forms */
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    /* Subtle card lift effect */
+    .service-card { 
+      transition: transform .3s ease-out, box-shadow .3s ease-out; 
+      box-shadow: 0 4px 12px var(--shadow-color);
+    }
+    .service-card:hover { 
+      transform: translateY(-6px); 
+      box-shadow: 0 16px 30px var(--shadow-color); 
+      border-color: var(--color-primary) !important;
+    }
+
+    /* Hero gradient */
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    }
+
+    /* Floating WhatsApp */
+    .whatsapp-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 60;
+      width: 60px;
+      height: 60px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      background: #25D366; /* WhatsApp Green */
+      color: white;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .whatsapp-fab:hover { 
+      transform: scale(1.05); 
+      box-shadow: 0 12px 30px rgba(37, 211, 102, 0.4);
+    }
+
+    /* Floating Live Chat */
+    .chat-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 92px;
+      z-index: 60;
+      width: 60px;
+      height: 60px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      background: #3b82f6; /* Blue */
+      color: white;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .chat-fab:hover { 
+      transform: scale(1.05); 
+      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Sticky header shrink effect */
+    header.scrolled { 
+      background-color: var(--glass); 
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06); 
+      backdrop-filter: blur(8px); 
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    header {
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* Testimonial Carousel styles (minimal JS implementation) */
+    .testimonial-carousel {
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+    }
+    .testimonial-card {
+        scroll-snap-align: start;
+        flex: 0 0 95%; /* Make cards take up 95% of container width on mobile */
+    }
+
+    @media (min-width: 768px) {
+        .testimonial-card {
+            flex: 0 0 32%; /* 3 cards on desktop */
+        }
+    }
+
+    /* Live chat widget */
+    .chat-widget {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 350px;
+      height: 500px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-widget.active {
+      display: flex;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--color-primary);
+      transition: width 0.3s ease;
+    }
+
+    /* Service progress tracker */
+    .tracker-step {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .tracker-step:not(:last-child):after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      top: 32px;
+      height: calc(100% + 0.5rem);
+      width: 2px;
+      background: #e5e7eb;
+    }
+
+    .tracker-step.active:not(:last-child):after {
+      background: var(--color-primary);
+    }
+
+    /* Price comparison table */
+    .price-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    .price-table th, .price-table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .price-table tr:hover {
+      background-color: #f9fafb;
+    }
+
+    /* Promo badge */
+    .promo-badge {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: var(--color-accent);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 12px;
+      transform: rotate(5deg);
+    }
+
+    /* Service status indicators */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-completed {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-in-progress {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-pending {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    /* Form validation styles */
+    .form-error {
+      color: #dc2626;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+      display: none;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .input-error {
+      border-color: #dc2626 !important;
+    }
+
+    .input-success {
+      border-color: #16a34a !important;
+    }
+
+    /* Loyalty card */
+    .loyalty-card {
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      color: white;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loyalty-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+      transform: rotate(30deg);
+    }
+
+    /* Customer Portal */
+    .customer-portal {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: white;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Inventory Dashboard */
+    .inventory-card {
+      border-left: 4px solid;
+      transition: all 0.3s ease;
+    }
+
+    .inventory-card.low {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .inventory-card.medium {
+      border-left-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .inventory-card.good {
+      border-left-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+      .dark\:bg-slate-900 {
+        background-color: #0f172a;
+      }
+      
+      .dark\:text-white {
+        color: white;
+      }
+    }
+
+    /* Map container */
+    .map-container {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    /* M-Pesa payment styling */
+    .mpesa-payment {
+      background: linear-gradient(135deg, #00A650, #007E3A);
+      color: white;
+    }
+
+    /* Chat messages */
+    .chat-message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .chat-message.customer {
+      background: #3b82f6;
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-message.agent {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Login Modal */
+    .login-modal {
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+    }
+  </style>
+</head>
+<body class="dark:bg-slate-900 dark:text-white" oncontextmenu="return false;">
+
+<!-- HEADER -->
+<header id="site-header" class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md dark:bg-slate-900/95">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="h-20 flex items-center justify-between">
+      
+      <!-- Brand -->
+      <a href="#home" class="flex items-center gap-3">
+        <div class="flex items-center justify-center w-10 h-10 rounded-lg shadow-md" style="background:linear-gradient(135deg,var(--color-secondary),var(--color-primary));">
+          <i class="fas fa-wrench text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="text-xl font-extrabold text-[var(--text-dark)] dark:text-white">Al-Huda <span class="text-[var(--color-accent)]">Energy</span></div>
+          <div class="text-xs text-gray-500 -mt-0.5">Fuel • Parts • Service • Wash</div>
+        </div>
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center gap-6 ml-12">
+        <a href="#home" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Home</a>
+        <a href="#why-us" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Why Us</a>
+        <a href="#services" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Services</a>
+        <a href="#pricing" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Pricing</a>
+        <a href="#loyalty" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Loyalty</a>
+        <a href="#customer-portal" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">My Garage</a>
+        <a href="#inventory" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Inventory</a>
+        <a href="#reminders" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Reminders</a>
+        <a href="#tracking" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Track Service</a>
+        <a href="#testimonials" class="nav-link text-sm font-medium hover:text-[var(--color-primary)] transition">Reviews</a>
+      </nav>
+
+      <!-- Mobile hamburger -->
+      <button id="hambtn" class="md:hidden p-2 rounded-lg text-[var(--text-dark)] border border-gray-200 dark:text-white dark:border-slate-700">
+        <i class="fas fa-bars text-lg"></i>
+      </button>
+    </div>
+
+    <!-- mobile menu (hidden by default) -->
+    <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 right-0 bg-white shadow-xl border-t border-gray-100 pb-2 dark:bg-slate-900 dark:border-slate-800">
+      <nav class="flex flex-col gap-1 p-4">
+        <a href="#home" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Home</a>
+        <a href="#why-us" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Why Us</a>
+        <a href="#services" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Services</a>
+        <a href="#pricing" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Pricing</a>
+        <a href="#loyalty" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Loyalty</a>
+        <a href="#customer-portal" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">My Garage</a>
+        <a href="#inventory" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Inventory</a>
+        <a href="#reminders" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Reminders</a>
+        <a href="#tracking" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Track Service</a>
+        <a href="#testimonials" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800">Reviews</a>
+      </nav>
+    </div>
+  </div>
+</header>
+  <!-- MAIN -->
+  <main class="pt-20">
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero-gradient text-white pt-24 pb-20 md:pt-32 md:pb-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center gap-12">
+        <div class="md:w-1/2">
+          <span class="text-sm font-medium tracking-widest uppercase text-yellow-300 mb-3 block">Your Vehicle, Our Priority</span>
+          <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-5">
+            The Complete Automotive <span class="text-yellow-300">Pit Stop</span>
+          </h1>
+          <p class="text-lg md:text-xl mb-8 opacity-95 max-w-xl">
+            From quick refuel to comprehensive engine diagnostics and premium detailing—Al-Huda is your trusted partner for all car care needs.
+          </p>
+
+          <div class="flex flex-wrap gap-4">
+            <a href="#services" class="px-6 py-3 rounded-full bg-white text-[var(--text-dark)] font-semibold shadow-xl hover:bg-gray-100 transition duration-300 transform hover:scale-[1.02]">
+              Explore Services
+            </a>
+            <a id="cta-whatsapp" href="https://wa.me/254745922528?text=Hello%20Al-Huda%2C%20I%20want%20to%20book%20a%20service" target="_blank" rel="noopener" class="px-6 py-3 rounded-full bg-[var(--color-accent)] text-white font-semibold shadow-xl hover:bg-red-700 transition duration-300">
+              <i class="fab fa-whatsapp mr-2"></i> Quick Quote
+            </a>
+          </div>
+
+          <!-- Service Status Quick Check -->
+          <div class="mt-10 bg-white/15 rounded-2xl p-5 border border-white/20 max-w-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <i class="fas fa-tachometer-alt"></i> Quick Service Status Check
+            </h3>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" id="tracking-code" placeholder="Enter service code" class="flex-1 px-4 py-2 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70">
+              <button id="check-status" class="px-4 py-2 bg-white text-[var(--text-dark)] font-semibold rounded-lg hover:bg-gray-100 transition">Check Status</button>
+            </div>
+            <div id="status-result" class="mt-3 text-sm hidden"></div>
+          </div>
+
+          <div class="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-5 max-w-2xl">
+            <div class="p-4 bg-white/15 rounded-xl border border-white/20">
+              <i class="fas fa-map-marker-alt text-lg text-yellow-300 mb-1"></i>
+              <div class="font-bold text-lg">Central Location</div>
+              <div class="text-sm opacity-80">Wajir, next to ADC Market</div>
+            </div>
+            <div class="p-4 bg-white/15 rounded-xl border border-white/20">
+              <i class="fas fa-clock text-lg text-yellow-300 mb-1"></i>
+              <div class="font-bold text-lg">Fast Service</div>
+              <div class="text-sm opacity-80">Minimizing your downtime</div>
+            </div>
+            <div class="p-4 bg-white/15 rounded-xl border border-white/20">
+              <i class="fas fa-shield-alt text-lg text-yellow-300 mb-1"></i>
+              <div class="font-bold text-lg">Trusted Quality</div>
+              <div class="text-sm opacity-80">Genuine parts guaranteed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:w-1/2 flex justify-center">
+          <!-- illustration box -->
+          <div class="w-full max-w-lg p-6 bg-white/20 backdrop-blur-sm rounded-3xl shadow-2xl shadow-black/20 transform md:rotate-3">
+            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Modern car service center" class="w-full rounded-2xl mb-4 object-cover h-64 md:h-80 shadow-lg"/>
+            <div class="flex items-center justify-between text-white">
+              <div>
+                <div class="text-sm opacity-90">Book Today</div>
+                <div class="text-xl font-bold">Priority Service Slots</div>
+              </div>
+              <button id="open-booking-hero" class="bg-white text-[var(--color-primary)] font-bold py-2 px-4 rounded-full text-sm hover:bg-gray-100 transition">
+                Check Availability
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER PORTAL SECTION -->
+    <section id="customer-portal" class="py-20 bg-white dark:bg-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">My <span class="text-[var(--color-primary)]">Garage</span></h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">Access your service history, upcoming appointments, and vehicle information all in one place.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Login/Register Card -->
+          <div class="lg:col-span-2">
+            <div class="customer-portal p-8 rounded-2xl">
+              <h3 class="text-2xl font-bold mb-6">Customer Portal</h3>
+              
+              <!-- Login Form -->
+              <div id="login-section">
+                <h4 class="text-xl font-semibold mb-4">Sign In to Your Account</h4>
+                <form id="login-form" class="space-y-4">
+                  <div>
+                    <input type="tel" id="login-phone" required class="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/70" placeholder="Phone Number (+254...)">
+                  </div>
+                  <button type="submit" class="w-full py-3 bg-[var(--color-primary)] text-white font-semibold rounded-lg hover:bg-orange-700 transition">
+                    Send Verification Code
+                  </button>
+                </form>
+
+                <div class="mt-6 pt-6 border-t border-white/20">
+                  <h4 class="text-xl font-semibold mb-4">New Customer?</h4>
+                  <form id="register-form" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <input type="text" id="reg-name" required class="p-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/70" placeholder="Full Name">
+                      <input type="tel" id="reg-phone" required class="p-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/70" placeholder="Phone Number">
+                    </div>
+                    <input type="text" id="reg-vehicle" class="p-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/70" placeholder="Vehicle Model (Optional)">
+                    <button type="submit" class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">
+                      Create Account
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- OTP Verification -->
+              <div id="otp-section" class="hidden">
+                <h4 class="text-xl font-semibold mb-4">Enter Verification Code</h4>
+                <p class="text-white/80 mb-4">We've sent a 6-digit code to your phone</p>
+                <form id="otp-form" class="space-y-4">
+                  <div class="flex gap-2 justify-center">
+                    <input type="text" maxlength="1" class="w-12 h-12 text-center text-xl font-bold rounded-lg bg-white/10 border border-white/20 text-white">
+                    <input type="text" maxlength="1" class="w-12 h-12 text-center text-xl font-bold rounded-lg bg-white/10 border border-white/20 text-white">
+                    <input type="text" maxlength="1" class="w-12 h-12 text-center text-xl font-bold rounded-lg bg-white/10 border border-white/20 text-white">
+                    <input type="text" maxlength="1" class="w-12 h-12 text-center text-xl font-bold rounded-lg bg-white/10 border border-white/20 text-white">
+                    <input type="text" maxlength="1" class="w-12 h-12 text-center text-xl font-bold rounded-lg bg-white/10 border border-white/20 text-white">
+                    <input type="text" maxlength="1" class="w-12 h-12 text-center text-xl font-bold rounded-lg bg-white/10 border border-white/20 text-white">
+                  </div>
+                  <button type="submit" class="w-full py-3 bg-[var(--color-primary)] text-white font-semibold rounded-lg hover:bg-orange-700 transition">
+                    Verify & Sign In
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Portal Features -->
+          <div class="space-y-6">
+            <div class="bg-gray-50 p-6 rounded-2xl dark:bg-slate-800">
+              <h4 class="text-xl font-bold mb-4 dark:text-white">Portal Benefits</h4>
+              <div class="space-y-4">
+                <div class="flex items-start gap-3">
+                  <i class="fas fa-history text-[var(--color-primary)] mt-1"></i>
+                  <div>
+                    <div class="font-semibold dark:text-white">Service History</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Complete record of all services and repairs</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <i class="fas fa-bell text-[var(--color-primary)] mt-1"></i>
+                  <div>
+                    <div class="font-semibold dark:text-white">Smart Reminders</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Get reminded for upcoming services</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <i class="fas fa-file-invoice text-[var(--color-primary)] mt-1"></i>
+                  <div>
+                    <div class="font-semibold dark:text-white">Digital Invoices</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Access all your service receipts</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <i class="fas fa-tachometer-alt text-[var(--color-primary)] mt-1"></i>
+                  <div>
+                    <div class="font-semibold dark:text-white">Service Tracking</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Real-time updates on current services</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-gray-50 p-6 rounded-2xl dark:bg-slate-800">
+              <h4 class="text-xl font-bold mb-4 dark:text-white">Quick Actions</h4>
+              <div class="space-y-3">
+                <button class="w-full py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+                  <i class="fas fa-calendar-plus mr-2"></i>Book New Service
+                </button>
+                <button class="w-full py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+                  <i class="fas fa-download mr-2"></i>Download Invoice
+                </button>
+                <button class="w-full py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+                  <i class="fas fa-question-circle mr-2"></i>Get Support
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY MANAGEMENT SECTION -->
+    <section id="inventory" class="py-20 bg-gray-100/60 dark:bg-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Inventory <span class="text-[var(--color-primary)]">Management</span></h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">Real-time tracking of fuel levels, spare parts, and supplies.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <!-- Fuel Inventory -->
+          <div class="inventory-card good p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg">Fuel Levels</h3>
+              <i class="fas fa-gas-pump text-2xl text-green-600"></i>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Unleaded Petrol</span>
+                  <span class="font-semibold">85%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-green-600 h-2 rounded-full" style="width: 85%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Diesel</span>
+                  <span class="font-semibold">72%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-green-600 h-2 rounded-full" style="width: 72%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parts Inventory -->
+          <div class="inventory-card medium p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg">Spare Parts</h3>
+              <i class="fas fa-cog text-2xl text-yellow-600"></i>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Oil Filters</span>
+                  <span class="font-semibold">45%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-yellow-600 h-2 rounded-full" style="width: 45%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Brake Pads</span>
+                  <span class="font-semibold">60%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-yellow-600 h-2 rounded-full" style="width: 60%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tyre Inventory -->
+          <div class="inventory-card low p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg">Tyre Stock</h3>
+              <i class="fas fa-tire text-2xl text-red-600"></i>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>15-inch</span>
+                  <span class="font-semibold">15%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-red-600 h-2 rounded-full" style="width: 15%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>17-inch</span>
+                  <span class="font-semibold">25%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-red-600 h-2 rounded-full" style="width: 25%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LPG Inventory -->
+          <div class="inventory-card good p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg">LPG Cylinders</h3>
+              <i class="fas fa-fire text-2xl text-green-600"></i>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>6kg Cylinders</span>
+                  <span class="font-semibold">80%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-green-600 h-2 rounded-full" style="width: 80%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span>13kg Cylinders</span>
+                  <span class="font-semibold">75%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-green-600 h-2 rounded-full" style="width: 75%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="bg-white rounded-2xl p-6 dark:bg-slate-800">
+          <h3 class="text-xl font-bold mb-4 dark:text-white">Low Stock Alerts</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 bg-red-50 rounded-xl dark:bg-red-900/20">
+              <div class="flex items-center gap-3">
+                <i class="fas fa-exclamation-triangle text-red-600"></i>
+                <div>
+                  <div class="font-semibold text-red-800 dark:text-red-300">15-inch Tyres</div>
+                  <div class="text-sm text-red-700 dark:text-red-400">Only 3 units remaining</div>
+                </div>
+              </div>
+              <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm">
+                Reorder
+              </button>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-xl dark:bg-yellow-900/20">
+              <div class="flex items-center gap-3">
+                <i class="fas fa-exclamation-circle text-yellow-600"></i>
+                <div>
+                  <div class="font-semibold text-yellow-800 dark:text-yellow-300">Oil Filters</div>
+                  <div class="text-sm text-yellow-700 dark:text-yellow-400">Running low - 12 units</div>
+                </div>
+              </div>
+              <button class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition text-sm">
+                Reorder
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPOINTMENT REMINDER SYSTEM -->
+    <section id="reminders" class="py-20 bg-white dark:bg-slate-900">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Smart <span class="text-[var(--color-primary)]">Reminders</span></h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">Never miss a service appointment with our automated reminder system.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Reminder Settings -->
+          <div class="bg-gray-50 rounded-2xl p-6 dark:bg-slate-800">
+            <h3 class="text-xl font-bold mb-4 dark:text-white">Reminder Preferences</h3>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-semibold dark:text-white">SMS Reminders</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">24 hours before appointment</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" class="sr-only peer" checked>
+                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-[var(--color-primary)]"></div>
+                </label>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-semibold dark:text-white">WhatsApp Reminders</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">12 hours before appointment</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" class="sr-only peer" checked>
+                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-[var(--color-primary)]"></div>
+                </label>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-semibold dark:text-white">Service Due Alerts</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Monthly maintenance reminders</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" class="sr-only peer" checked>
+                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-[var(--color-primary)]"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Reminders -->
+          <div class="bg-gray-50 rounded-2xl p-6 dark:bg-slate-800">
+            <h3 class="text-xl font-bold mb-4 dark:text-white">Upcoming Reminders</h3>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between p-3 bg-white rounded-xl dark:bg-slate-700">
+                <div>
+                  <div class="font-semibold dark:text-white">Oil Change Service</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Tomorrow, 10:00 AM</div>
+                </div>
+                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium dark:bg-blue-900/30 dark:text-blue-300">SMS Sent</span>
+              </div>
+              <div class="flex items-center justify-between p-3 bg-white rounded-xl dark:bg-slate-700">
+                <div>
+                  <div class="font-semibold dark:text-white">Tyre Rotation</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Next Monday, 2:00 PM</div>
+                </div>
+                <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium dark:bg-yellow-900/30 dark:text-yellow-300">Pending</span>
+              </div>
+              <div class="flex items-center justify-between p-3 bg-white rounded-xl dark:bg-slate-700">
+                <div>
+                  <div class="font-semibold dark:text-white">Brake Inspection</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">In 2 weeks</div>
+                </div>
+                <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium dark:bg-green-900/30 dark:text-green-300">Scheduled</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Test Reminder -->
+        <div class="mt-8 text-center">
+          <button id="test-reminder" class="px-6 py-3 bg-[var(--color-primary)] text-white font-semibold rounded-xl hover:bg-orange-700 transition">
+            <i class="fas fa-bell mr-2"></i>Send Test Reminder
+          </button>
+          <p class="text-sm text-gray-600 mt-2 dark:text-gray-400">Receive a test SMS/WhatsApp to verify your settings</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY CHOOSE US SECTION -->
+    <section id="why-us" class="py-20 bg-gray-100/60 dark:bg-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+            <span class="text-sm font-semibold uppercase text-gray-500 block mb-2">Our Foundation</span>
+            <h2 class="text-4xl font-bold mb-4 dark:text-white">The Al-Huda <span class="text-[var(--color-primary)]">Difference</span></h2>
+            <p class="text-gray-600 mb-6 text-lg dark:text-gray-300">
+              We aren't just a service station; we're a team of certified technicians dedicated to maintaining your vehicle's peak performance, reliability, and safety.
+            </p>
+
+            <div class="space-y-4">
+              <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 dark:bg-slate-700 dark:border-slate-600">
+                <i class="fas fa-check-circle text-2xl text-[var(--color-primary)] mt-1"></i>
+                <div>
+                  <div class="font-semibold text-lg dark:text-white">Certified Expertise</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Our mechanics are officially trained in modern vehicle diagnostics and repair.</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 dark:bg-slate-700 dark:border-slate-600">
+                <i class="fas fa-receipt text-2xl text-[var(--color-primary)] mt-1"></i>
+                <div>
+                  <div class="font-semibold text-lg dark:text-white">Transparent Pricing</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">No hidden costs. We provide clear quotes and explain every step before we proceed.</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 dark:bg-slate-700 dark:border-slate-600">
+                <i class="fas fa-handshake text-2xl text-[var(--color-primary)] mt-1"></i>
+                <div>
+                  <div class="font-semibold text-lg dark:text-white">Warranty Protected</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">We back our labor and parts with a solid service guarantee for peace of mind.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative min-h-[400px] grid grid-cols-2 gap-4">
+            <div class="space-y-4">
+              <img src="https://images.unsplash.com/photo-1603712610496-5362a2c93c90?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                   alt="Professional automotive workshop" 
+                   class="w-full h-48 object-cover rounded-2xl shadow-lg">
+              <img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                   alt="Car AC service" 
+                   class="w-full h-48 object-cover rounded-2xl shadow-lg">
+            </div>
+            <div class="space-y-4">
+              <img src="https://images.unsplash.com/photo-1565689228803-22a5fe1e1d14?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                   alt="Engine diagnostics" 
+                   class="w-full h-48 object-cover rounded-2xl shadow-lg">
+              <img src="https://images.unsplash.com/photo-1550565118-3a14e8d0386f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                   alt="Tyre and alignment service" 
+                   class="w-full h-48 object-cover rounded-2xl shadow-lg">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="services" class="py-20 bg-white dark:bg-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Integrated Services. Single Stop.</h2>
+          <p class="text-gray-600 max-w-3xl mx-auto text-lg dark:text-gray-300">Experience the convenience of having all your fuel, parts, service, and detailing needs met efficiently under one roof.</p>
+        </div>
+
+        <!-- grid of services -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <!-- Fuel Station -->
+          <article class="service-card p-6 bg-white rounded-xl border-t-4 border-[var(--color-primary)] dark:bg-slate-800 dark:text-white relative">
+            <div class="promo-badge">10% OFF</div>
+            <div class="flex items-start gap-4">
+              <i class="fas fa-gas-pump text-3xl text-[var(--color-primary)] p-2 bg-orange-50 rounded-lg dark:bg-orange-900/30"></i>
+              <div>
+                <h3 class="font-bold text-xl">Fuel & LPG Station</h3>
+                <p class="text-sm text-gray-600 mt-2 dark:text-gray-300">Quality fuels, quick refuel lanes, and certified LPG cylinder refills.</p>
+                <ul class="mt-3 text-sm text-gray-600 space-y-1 dark:text-gray-300">
+                  <li><i class="fas fa-angle-right text-[var(--color-primary)] mr-2"></i> Regular & Premium Fuels</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-primary)] mr-2"></i> Card & Mobile Payments</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-primary)] mr-2"></i> Trained Safety Attendants</li>
+                </ul>
+                <button class="service-detail-btn mt-4 text-sm font-medium text-[var(--color-primary)] hover:underline" data-service="fuel">
+                  View Fuel Prices →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Service Bay (Diagnostics & Maintenance) -->
+          <article class="service-card p-6 bg-white rounded-xl border-t-4 border-[var(--color-accent)] dark:bg-slate-800 dark:text-white">
+            <div class="flex items-start gap-4">
+              <i class="fas fa-car-side text-3xl text-[var(--color-accent)] p-2 bg-red-50 rounded-lg dark:bg-red-900/30"></i>
+              <div>
+                <h3 class="font-bold text-xl">Engine Service & Diagnostics</h3>
+                <p class="text-sm text-gray-600 mt-2 dark:text-gray-300">Precise diagnostics, major repairs, and scheduled maintenance.</p>
+                <ul class="mt-3 text-sm text-gray-600 space-y-1 dark:text-gray-300">
+                  <li><i class="fas fa-angle-right text-[var(--color-accent)] mr-2"></i> Engine Checkup & Tune-ups</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-accent)] mr-2"></i> Brake, Suspension, & AC Service</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-accent)] mr-2"></i> Computerized Diagnostics</li>
+                </ul>
+                <button class="service-detail-btn mt-4 text-sm font-medium text-[var(--color-accent)] hover:underline" data-service="diagnostics">
+                  Book Diagnostic →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tyre Center -->
+          <article class="service-card p-6 bg-white rounded-xl border-t-4 border-[var(--color-secondary)] dark:bg-slate-800 dark:text-white">
+            <div class="flex items-start gap-4">
+              <i class="fas fa-tire text-3xl text-[var(--color-secondary)] p-2 bg-yellow-50 rounded-lg dark:bg-yellow-900/30"></i>
+              <div>
+                <h3 class="font-bold text-xl">Tyre & Alignment Center</h3>
+                <p class="text-sm text-gray-600 mt-2 dark:text-gray-300">New tyre sales, expert fitting, and precision alignment services.</p>
+                <ul class="mt-3 text-sm text-gray-600 space-y-1 dark:text-gray-300">
+                  <li><i class="fas fa-angle-right text-[var(--color-secondary)] mr-2"></i> 4-Wheel Laser Alignment</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-secondary)] mr-2"></i> Computerized Balancing</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-secondary)] mr-2"></i> Major Brand Tyre Sales</li>
+                </ul>
+                <button class="service-detail-btn mt-4 text-sm font-medium text-[var(--color-secondary)] hover:underline" data-service="tyres">
+                  Check Tyre Offers →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Spare Parts -->
+          <article class="service-card p-6 bg-white rounded-xl border-t-4 border-[var(--color-primary)] dark:bg-slate-800 dark:text-white">
+            <div class="flex items-start gap-4">
+              <i class="fas fa-boxes text-3xl text-[var(--color-primary)] p-2 bg-orange-50 rounded-lg dark:bg-orange-900/30"></i>
+              <div>
+                <h3 class="font-bold text-xl">Genuine Parts Shop</h3>
+                <p class="text-sm text-gray-600 mt-2 dark:text-gray-300">High-quality OEM and trusted aftermarket parts inventory on site.</p>
+                <ul class="mt-3 text-sm text-gray-600 space-y-1 dark:text-gray-300">
+                  <li><i class="fas fa-angle-right text-[var(--color-primary)] mr-2"></i> Filters, Fluids & Belts</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-primary)] mr-2"></i> Batteries & Electrical</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-primary)] mr-2"></i> Brake Systems Components</li>
+                </ul>
+                <button class="service-detail-btn mt-4 text-sm font-medium text-[var(--color-primary)] hover:underline" data-service="parts">
+                  Search Parts →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Car Wash -->
+          <article class="service-card p-6 bg-white rounded-xl border-t-4 border-[var(--color-accent)] dark:bg-slate-800 dark:text-white">
+            <div class="flex items-start gap-4">
+              <i class="fas fa-soap text-3xl text-[var(--color-accent)] p-2 bg-red-50 rounded-lg dark:bg-red-900/30"></i>
+              <div>
+                <h3 class="font-bold text-xl">Premium Wash & Detailing</h3>
+                <p class="text-sm text-gray-600 mt-2 dark:text-gray-300">Restore your vehicle's shine with our express and full-detail packages.</p>
+                <ul class="mt-3 text-sm text-gray-600 space-y-1 dark:text-gray-300">
+                  <li><i class="fas fa-angle-right text-[var(--color-accent)] mr-2"></i> Express Exterior Wash</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-accent)] mr-2"></i> Interior Deep Cleaning</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-accent)] mr-2"></i> Paint Protection & Polish</li>
+                </ul>
+                <button class="service-detail-btn mt-4 text-sm font-medium text-[var(--color-accent)] hover:underline" data-service="wash">
+                  View Packages →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Specialist Services -->
+          <article class="service-card p-6 bg-white rounded-xl border-t-4 border-[var(--color-secondary)] dark:bg-slate-800 dark:text-white">
+            <div class="flex items-start gap-4">
+              <i class="fas fa-snowflake text-3xl text-[var(--color-secondary)] p-2 bg-yellow-50 rounded-lg dark:bg-yellow-900/30"></i>
+              <div>
+                <h3 class="font-bold text-xl">AC Service & Maintenance</h3>
+                <p class="text-sm text-gray-600 mt-2 dark:text-gray-300">Expert inspection, repair, and recharge of your vehicle's air conditioning system.</p>
+                <ul class="mt-3 text-sm text-gray-600 space-y-1 dark:text-gray-300">
+                  <li><i class="fas fa-angle-right text-[var(--color-secondary)] mr-2"></i> Leak Detection & Repair</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-secondary)] mr-2"></i> System Flushing & Tune-up</li>
+                  <li><i class="fas fa-angle-right text-[var(--color-secondary)] mr-2"></i> Refrigerant Recharge (R134a/R1234yf)</li>
+                </ul>
+                <button class="service-detail-btn mt-4 text-sm font-medium text-[var(--color-secondary)] hover:underline" data-service="ac">
+                  Book AC Service →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- NEW: Mini-Mart Service Card -->
+          <article class="service-card p-6 bg-white rounded-xl border-t-4 border-green-500 dark:bg-slate-800 dark:text-white">
+            <div class="flex items-start gap-4">
+              <i class="fas fa-store text-3xl text-green-500 p-2 bg-green-50 rounded-lg dark:bg-green-900/30"></i>
+              <div>
+                <h3 class="font-bold text-xl">Al-Huda Mini-Mart</h3>
+                <p class="text-sm text-gray-600 mt-2 dark:text-gray-300">Convenient shopping for snacks, drinks, and automotive essentials while you wait.</p>
+                <ul class="mt-3 text-sm text-gray-600 space-y-1 dark:text-gray-300">
+                  <li><i class="fas fa-angle-right text-green-500 mr-2"></i> Fresh Snacks & Beverages</li>
+                  <li><i class="fas fa-angle-right text-green-500 mr-2"></i> Car Care Products</li>
+                  <li><i class="fas fa-angle-right text-green-500 mr-2"></i> Emergency Roadside Kits</li>
+                  <li><i class="fas fa-angle-right text-green-500 mr-2"></i> Mobile Phone Accessories</li>
+                </ul>
+                <button class="service-detail-btn mt-4 text-sm font-medium text-green-500 hover:underline" data-service="minimart">
+                  View Products →
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Service Packages -->
+        <div class="mt-16">
+          <h3 class="text-3xl font-bold text-center mb-10 dark:text-white">Service Packages & Maintenance Plans</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+              <div class="text-center mb-4">
+                <h4 class="text-xl font-bold dark:text-white">Basic Care</h4>
+                <div class="text-3xl font-bold text-[var(--color-primary)] mt-2">KSh 5,000<span class="text-sm font-normal text-gray-500">/month</span></div>
+              </div>
+              <ul class="space-y-3 mb-6">
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">2 Oil Changes per year</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Basic Inspection</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Tyre Rotation</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">10% Discount on Parts</span></li>
+              </ul>
+              <button class="w-full py-3 bg-gray-100 text-gray-800 font-semibold rounded-xl hover:bg-gray-200 transition dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600">Select Plan</button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 border-2 border-[var(--color-primary)] relative dark:bg-slate-800 dark:border-[var(--color-primary)]">
+              <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                <span class="bg-[var(--color-primary)] text-white px-4 py-1 rounded-full text-sm font-bold">MOST POPULAR</span>
+              </div>
+              <div class="text-center mb-4">
+                <h4 class="text-xl font-bold dark:text-white">Premium Care</h4>
+                <div class="text-3xl font-bold text-[var(--color-primary)] mt-2">KSh 12,000<span class="text-sm font-normal text-gray-500">/month</span></div>
+              </div>
+              <ul class="space-y-3 mb-6">
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">4 Oil Changes per year</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Full Diagnostic Scan</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Brake Inspection & Service</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">20% Discount on Parts</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">2 Car Washes Monthly</span></li>
+              </ul>
+              <button class="w-full py-3 bg-[var(--color-primary)] text-white font-semibold rounded-xl hover:bg-orange-700 transition">Select Plan</button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+              <div class="text-center mb-4">
+                <h4 class="text-xl font-bold dark:text-white">Fleet Care</h4>
+                <div class="text-3xl font-bold text-[var(--color-primary)] mt-2">Custom<span class="text-sm font-normal text-gray-500 ml-2">pricing</span></div>
+              </div>
+              <ul class="space-y-3 mb-6">
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Unlimited Vehicles</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Priority Scheduling</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Dedicated Account Manager</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">Monthly Maintenance Reports</span></li>
+                <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i> <span class="dark:text-gray-300">25% Discount on Parts & Labor</span></li>
+              </ul>
+              <button class="w-full py-3 bg-gray-100 text-gray-800 font-semibold rounded-xl hover:bg-gray-200 transition dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600">Contact Sales</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA small -->
+        <div class="text-center mt-12">
+          <button id="book-service-2" class="px-8 py-3 rounded-full bg-[var(--color-primary)] text-white font-bold text-lg shadow-xl hover:bg-orange-700 transition transform hover:scale-[1.01]">
+            <i class="fas fa-calendar-alt mr-2"></i> Schedule My Service
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOYALTY PROGRAM SECTION -->
+    <section id="loyalty" class="py-20 bg-gray-100/60 dark:bg-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Al-Huda <span class="text-[var(--color-primary)]">Loyalty Program</span></h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">Earn points with every service and redeem them for discounts, free services, and exclusive benefits.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div class="loyalty-card p-8 mb-8">
+              <div class="flex justify-between items-start mb-6">
+                <div>
+                  <div class="text-sm opacity-80">Al-Huda Automotive</div>
+                  <div class="text-2xl font-bold">Loyalty Card</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm opacity-80">Member Since</div>
+                  <div class="font-bold">2024</div>
+                </div>
+              </div>
+              <div class="flex justify-between items-center mb-6">
+                <div>
+                  <div class="text-sm opacity-80">Member ID</div>
+                  <div class="font-mono font-bold">AH-2024-001</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm opacity-80">Tier</div>
+                  <div class="font-bold text-yellow-300">GOLD</div>
+                </div>
+              </div>
+              <div class="mb-6">
+                <div class="flex justify-between text-sm mb-2">
+                  <span>Points Balance</span>
+                  <span>1,250 pts</span>
+                </div>
+                <div class="w-full bg-white/30 rounded-full h-3">
+                  <div class="bg-yellow-400 h-3 rounded-full" style="width: 62%"></div>
+                </div>
+                <div class="flex justify-between text-xs mt-1">
+                  <span>0 pts</span>
+                  <span>Next Tier: 500 pts to Platinum</span>
+                  <span>2,000 pts</span>
+                </div>
+              </div>
+              <div class="text-center text-sm">
+                Present this card at checkout to earn points
+              </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-2xl p-6 dark:bg-slate-800">
+              <h3 class="text-xl font-bold mb-4 dark:text-white">How It Works</h3>
+              <div class="space-y-4">
+                <div class="flex items-start gap-4">
+                  <div class="flex-shrink-0 w-8 h-8 bg-[var(--color-primary)] rounded-full flex items-center justify-center text-white font-bold">1</div>
+                  <div>
+                    <div class="font-semibold dark:text-white">Earn Points</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Get 10 points for every KSh 1,000 spent on services and parts</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-4">
+                  <div class="flex-shrink-0 w-8 h-8 bg-[var(--color-primary)] rounded-full flex items-center justify-center text-white font-bold">2</div>
+                  <div>
+                    <div class="font-semibold dark:text-white">Redeem Rewards</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Use points for discounts, free services, and exclusive offers</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-4">
+                  <div class="flex-shrink-0 w-8 h-8 bg-[var(--color-primary)] rounded-full flex items-center justify-center text-white font-bold">3</div>
+                  <div>
+                    <div class="font-semibold dark:text-white">Level Up</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Reach higher tiers for better benefits and exclusive perks</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-2xl font-bold mb-6 dark:text-white">Rewards & Benefits</h3>
+            <div class="space-y-6">
+              <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+                <div class="flex items-center gap-4 mb-4">
+                  <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center dark:bg-green-900/30">
+                    <i class="fas fa-gift text-green-600 text-xl"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold dark:text-white">Welcome Bonus</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">100 points on your first service</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+                <div class="flex items-center gap-4 mb-4">
+                  <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center dark:bg-blue-900/30">
+                    <i class="fas fa-bolt text-blue-600 text-xl"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold dark:text-white">Double Points Days</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">Earn double points every first Tuesday of the month</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+                <div class="flex items-center gap-4 mb-4">
+                  <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center dark:bg-purple-900/30">
+                    <i class="fas fa-crown text-purple-600 text-xl"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold dark:text-white">Exclusive Member Events</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">VIP access to workshops and special promotions</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- M-Pesa Payment Integration -->
+              <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+                <h4 class="font-bold text-lg mb-4 dark:text-white">Quick M-Pesa Payment</h4>
+                <div class="mpesa-payment p-4 rounded-xl mb-4">
+                  <div class="flex items-center gap-3 mb-3">
+                    <i class="fas fa-mobile-alt text-2xl"></i>
+                    <div>
+                      <div class="font-bold">Pay with M-Pesa</div>
+                      <div class="text-sm opacity-90">Till Number: 9082871</div>
+                    </div>
+                  </div>
+                  <div class="text-sm">
+                    <p>1. Go to M-Pesa on your phone</p>
+                    <p>2. Select "Lipa Na M-Pesa"</p>
+                    <p>3. Enter Till Number: <strong>9082871</strong></p>
+                    <p>4. Enter amount and your PIN</p>
+                  </div>
+                </div>
+                <button class="w-full py-3 bg-[var(--color-primary)] text-white font-semibold rounded-xl hover:bg-orange-700 transition">
+                  Pay Now with M-Pesa
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING COMPARISON SECTION -->
+    <section id="pricing" class="py-20 bg-white dark:bg-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Transparent & Competitive <span class="text-[var(--color-primary)]">Pricing</span></h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">Compare our service costs with market rates. We offer premium quality at fair prices.</p>
+        </div>
+
+        <div class="bg-gray-50 rounded-2xl p-6 dark:bg-slate-800">
+          <div class="overflow-x-auto">
+            <table class="price-table w-full">
+              <thead>
+                <tr class="border-b-2 border-gray-200 dark:border-slate-700">
+                  <th class="text-left py-4 font-bold dark:text-white">Service</th>
+                  <th class="text-left py-4 font-bold dark:text-white">Al-Huda Price</th>
+                  <th class="text-left py-4 font-bold dark:text-white">Market Average</th>
+                  <th class="text-left py-4 font-bold dark:text-white">You Save</th>
+                  <th class="text-left py-4 font-bold dark:text-white">Warranty</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-4 font-medium dark:text-white">Oil Change (Synthetic)</td>
+                  <td class="py-4 dark:text-white">KSh 4,500</td>
+                  <td class="py-4 text-gray-500 line-through">KSh 5,200</td>
+                  <td class="py-4 text-green-600 font-medium">KSh 700</td>
+                  <td class="py-4"><span class="status-badge status-completed">6 Months</span></td>
+                </tr>
+                <tr>
+                  <td class="py-4 font-medium dark:text-white">Wheel Alignment</td>
+                  <td class="py-4 dark:text-white">KSh 2,500</td>
+                  <td class="py-4 text-gray-500 line-through">KSh 3,000</td>
+                  <td class="py-4 text-green-600 font-medium">KSh 500</td>
+                  <td class="py-4"><span class="status-badge status-completed">3 Months</span></td>
+                </tr>
+                <tr>
+                  <td class="py-4 font-medium dark:text-white">AC Recharge</td>
+                  <td class="py-4 dark:text-white">KSh 3,800</td>
+                  <td class="py-4 text-gray-500 line-through">KSh 4,500</td>
+                  <td class="py-4 text-green-600 font-medium">KSh 700</td>
+                  <td class="py-4"><span class="status-badge status-completed">6 Months</span></td>
+                </tr>
+                <tr>
+                  <td class="py-4 font-medium dark:text-white">Brake Pad Replacement</td>
+                  <td class="py-4 dark:text-white">KSh 6,500</td>
+                  <td class="py-4 text-gray-500 line-through">KSh 7,800</td>
+                  <td class="py-4 text-green-600 font-medium">KSh 1,300</td>
+                  <td class="py-4"><span class="status-badge status-completed">12 Months</span></td>
+                </tr>
+                <tr>
+                  <td class="py-4 font-medium dark:text-white">Full Car Detailing</td>
+                  <td class="py-4 dark:text-white">KSh 8,000</td>
+                  <td class="py-4 text-gray-500 line-through">KSh 9,500</td>
+                  <td class="py-4 text-green-600 font-medium">KSh 1,500</td>
+                  <td class="py-4"><span class="status-badge status-completed">-</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-6 text-sm text-gray-500 dark:text-gray-400">
+            <p>* Prices may vary based on vehicle model and specific requirements. Contact us for exact pricing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICE TRACKING SECTION -->
+    <section id="tracking" class="py-20 bg-gray-100/60 dark:bg-slate-800/60">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Real-Time Service <span class="text-[var(--color-primary)]">Tracking</span></h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">Track your vehicle's service progress in real-time. Get notified at each step.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl p-8 dark:bg-slate-800">
+          <div class="mb-8">
+            <h3 class="text-xl font-bold mb-4 dark:text-white">Service Progress</h3>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 75%"></div>
+            </div>
+            <div class="flex justify-between text-sm text-gray-500 mt-2 dark:text-gray-400">
+              <span>Vehicle Received</span>
+              <span>75% Complete</span>
+              <span>Ready for Pickup</span>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="tracker-step active">
+              <div class="flex items-center justify-center w-6 h-6 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold mr-4">1</div>
+              <div>
+                <h4 class="font-bold dark:text-white">Vehicle Check-in & Inspection</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-300">Completed at 09:15 AM</p>
+              </div>
+            </div>
+
+            <div class="tracker-step active">
+              <div class="flex items-center justify-center w-6 h-6 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold mr-4">2</div>
+              <div>
+                <h4 class="font-bold dark:text-white">Diagnostics & Parts Ordering</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-300">Completed at 10:30 AM</p>
+              </div>
+            </div>
+
+            <div class="tracker-step active">
+              <div class="flex items-center justify-center w-6 h-6 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold mr-4">3</div>
+              <div>
+                <h4 class="font-bold dark:text-white">Service in Progress</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-300">Estimated completion: 02:00 PM</p>
+                <div class="mt-2 text-xs">
+                  <span class="status-badge status-in-progress">In Progress</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tracker-step">
+              <div class="flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-bold mr-4 dark:bg-slate-700">4</div>
+              <div>
+                <h4 class="font-bold text-gray-400 dark:text-gray-500">Quality Control & Final Testing</h4>
+                <p class="text-sm text-gray-400">Pending</p>
+              </div>
+            </div>
+
+            <div class="tracker-step">
+              <div class="flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-bold mr-4 dark:bg-slate-700">5</div>
+              <div>
+                <h4 class="font-bold text-gray-400 dark:text-gray-500">Ready for Pickup</h4>
+                <p class="text-sm text-gray-400">Pending</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 p-4 bg-blue-50 rounded-xl border border-blue-100 dark:bg-blue-900/20 dark:border-blue-800">
+            <div class="flex items-start gap-3">
+              <i class="fas fa-info-circle text-blue-500 mt-1"></i>
+              <div>
+                <h4 class="font-bold text-blue-800 dark:text-blue-300">Service Update</h4>
+                <p class="text-sm text-blue-700 dark:text-blue-400">Your vehicle is currently undergoing brake system service. All ordered parts have been installed. Next step: quality control inspection.</p>
+                <p class="text-xs text-blue-600 mt-2 dark:text-blue-500">Last updated: 12:45 PM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section id="testimonials" class="py-20 bg-white dark:bg-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Trusted by <span class="text-[var(--color-primary)]">Hundreds of Drivers</span></h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">Don't just take our word for it. Hear what our satisfied customers say about Al-Huda.</p>
+        </div>
+
+        <!-- Testimonial Carousel Container -->
+        <div class="testimonial-carousel flex overflow-x-scroll gap-6 pb-4">
+          
+          <!-- Testimonial 1 -->
+          <div class="testimonial-card bg-slate-50 p-6 rounded-xl border-t-4 border-[var(--color-primary)] shadow-md min-h-[220px] dark:bg-slate-800 dark:text-white">
+            <i class="fas fa-quote-left text-3xl text-[var(--color-primary)] mb-3 opacity-70"></i>
+            <p class="text-gray-700 italic mb-4 dark:text-gray-300">"The team handled my diagnostics quickly and honestly. They explained the issue without pressure and the repair was done perfectly. Al-Huda is now my permanent service spot!"</p>
+            <div class="font-bold">Ahmed M.</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">2018 Toyota Prado Owner</div>
+            <div class="flex text-yellow-400 mt-2">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+          </div>
+
+          <!-- Testimonial 2 -->
+          <div class="testimonial-card bg-slate-50 p-6 rounded-xl border-t-4 border-[var(--color-secondary)] shadow-md min-h-[220px] dark:bg-slate-800 dark:text-white">
+            <i class="fas fa-quote-left text-3xl text-[var(--color-secondary)] mb-3 opacity-70"></i>
+            <p class="text-gray-700 italic mb-4 dark:text-gray-300">"I came in for new tyres and alignment. The technician was meticulous, and the pricing was very competitive. The wait area is clean and comfortable too."</p>
+            <div class="font-bold">Sarah K.</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Small Business Fleet Manager</div>
+            <div class="flex text-yellow-400 mt-2">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+          </div>
+
+          <!-- Testimonial 3 -->
+          <div class="testimonial-card bg-slate-50 p-6 rounded-xl border-t-4 border-[var(--color-accent)] shadow-md min-h-[220px] dark:bg-slate-800 dark:text-white">
+            <i class="fas fa-quote-left text-3xl text-[var(--color-accent)] mb-3 opacity-70"></i>
+            <p class="text-gray-700 italic mb-4 dark:text-gray-300">"Best car wash in town. They really focus on the details, and the full interior detailing makes my car feel brand new every time. Highly recommended for premium care."</p>
+            <div class="font-bold">John P.</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Luxury Sedan Owner</div>
+            <div class="flex text-yellow-400 mt-2">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+          </div>
+          
+          <!-- Testimonial 4 -->
+          <div class="testimonial-card bg-slate-50 p-6 rounded-xl border-t-4 border-[var(--color-primary)] shadow-md min-h-[220px] dark:bg-slate-800 dark:text-white">
+            <i class="fas fa-quote-left text-3xl text-[var(--color-primary)] mb-3 opacity-70"></i>
+            <p class="text-gray-700 italic mb-4 dark:text-gray-300">"Fast oil change service and they even pointed out a low fluid level for free. Great, honest service right next to the fuel pumps. Perfect one-stop convenience."</p>
+            <div class="font-bold">Mark S.</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Commuter Driver</div>
+            <div class="flex text-yellow-400 mt-2">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+          </div>
+
+        </div>
+        <p class="text-center mt-6 text-sm text-gray-500 dark:text-gray-400">
+          <i class="fas fa-arrow-left mr-2"></i> Scroll horizontally to view more reviews <i class="fas fa-arrow-right ml-2"></i>
+        </p>
+      </div>
+    </section>
+
+    <!-- CONTACT & LOCATION SECTION -->
+    <section id="contact" class="py-20 bg-gray-100/60 dark:bg-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold mb-3 dark:text-white">Get in Touch or Visit Us</h2>
+          <p class="text-gray-600 max-w-2xl mx-auto text-lg dark:text-gray-300">We're here to answer your questions and schedule your service appointment.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- Contact Form -->
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-xl p-8 border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+            <h3 class="text-2xl font-semibold mb-6 text-[var(--color-primary)]">Request a Quote or Book an Appointment</h3>
+
+            <form id="contact-form" class="space-y-4" novalidate>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <input id="cf-name" required class="mt-1 block w-full rounded-xl border border-gray-300 p-3 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition dark:bg-slate-700 dark:border-slate-600 dark:text-white" type="text" placeholder="Full name" minlength="2"/>
+                  <div class="form-error" id="cf-name-error">Please enter a valid name (minimum 2 characters)</div>
+                </div>
+                <div>
+                  <input id="cf-phone" required class="mt-1 block w-full rounded-xl border border-gray-300 p-3 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition dark:bg-slate-700 dark:border-slate-600 dark:text-white" type="tel" placeholder="Phone or WhatsApp (+254...)" pattern="^(\+254|0)[17]\d{8}$"/>
+                  <div class="form-error" id="cf-phone-error">Please enter a valid Kenyan phone number</div>
+                </div>
+              </div>
+
+              <div>
+                <input id="cf-email" class="mt-1 block w-full rounded-xl border border-gray-300 p-3 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition dark:bg-slate-700 dark:border-slate-600 dark:text-white" type="email" placeholder="Email (optional)"/>
+                <div class="form-error" id="cf-email-error">Please enter a valid email address</div>
+              </div>
+
+              <div>
+                <select id="cf-service" required class="mt-1 block w-full rounded-xl border border-gray-300 p-3 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+                  <option value="" disabled selected>-- Select Service Type --</option>
+                  <option>General Inspection / Minor Service</option>
+                  <option>Wheel Alignment & Balancing</option>
+                  <option>Engine Diagnostics / Check Engine Light</option>
+                  <option>AC Service & Recharge</option>
+                  <option>Tyre Replacement</option>
+                  <option>Full Car Wash / Detailing</option>
+                  <option>Quote for Spare Parts</option>
+                </select>
+                <div class="form-error" id="cf-service-error">Please select a service type</div>
+              </div>
+
+              <div>
+                <textarea id="cf-message" rows="4" required class="mt-1 block w-full rounded-xl border border-gray-300 p-3 focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] transition dark:bg-slate-700 dark:border-slate-600 dark:text-white" placeholder="Tell us your vehicle make, model, year, and a brief description of the issue or service needed..." minlength="10"></textarea>
+                <div class="form-error" id="cf-message-error">Please provide more details (minimum 10 characters)</div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                <button type="submit" class="px-8 py-3 rounded-full bg-[var(--color-primary)] text-white font-semibold hover:bg-orange-700 transition shadow-lg">
+                  Submit Request
+                </button>
+                <a id="contact-whatsapp" href="https://wa.me/254745922528?text=Hello%20Al-Huda%2C%20I%20would%20like%20a%20quote%20for%20services" target="_blank" rel="noopener" class="px-8 py-3 rounded-full bg-[#25D366] text-white font-semibold flex items-center gap-3 justify-center hover:bg-[#1DA851] transition shadow-lg">
+                  <i class="fab fa-whatsapp"></i> Quick WhatsApp Chat
+                </a>
+              </div>
+
+              <p id="contact-feedback" class="text-sm text-green-600 hidden mt-4 font-medium p-3 bg-green-50 rounded-xl dark:bg-green-900/20 dark:text-green-400">
+                <i class="fas fa-check-circle mr-2"></i> Message sent! We will open a WhatsApp chat for immediate follow-up.
+              </p>
+            </form>
+          </div>
+
+          <!-- Contact Details & Map -->
+          <aside class="space-y-6">
+            
+            <!-- Map Placeholder -->
+            <div class="p-4 bg-white rounded-2xl shadow-xl border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+              <h4 class="font-bold text-lg mb-2 text-[var(--color-primary)]">Find Our Location</h4>
+              <div class="map-container h-64 bg-gray-200 flex items-center justify-center text-gray-500 mb-3 dark:bg-slate-700 dark:text-gray-400">
+                <!-- Embedded Google Map -->
+                <iframe 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.854345276362!2d39.59321427477319!3d1.747270598228847!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMcKwNDQnNTAuMiJOIDM5wrAzNSc0My4xIkU!5e0!3m2!1sen!2ske!4v1640000000000!5m2!1sen!2ske" 
+                  width="100%" 
+                  height="100%" 
+                  style="border:0;" 
+                  allowfullscreen="" 
+                  loading="lazy" 
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300">Wajir, next to ADC Market</p>
+              <a href="https://maps.google.com/?q=Wajir+ADC+Market" target="_blank" class="text-sm text-blue-500 hover:underline font-medium block mt-1">Get Directions on Google Maps</a>
+            </div>
+
+            <!-- Details -->
+            <div class="p-4 bg-white rounded-2xl shadow-xl border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+              <h4 class="font-bold text-lg mb-2 text-[var(--color-primary)]">Contact Info</h4>
+              <div class="space-y-2">
+                <div class="flex items-center gap-3">
+                  <i class="fas fa-phone-alt text-[var(--color-accent)]"></i>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">Call: <a href="tel:+254745922528" class="text-[var(--text-dark)] font-medium hover:text-[var(--color-primary)] dark:text-white">+254 745 922 528</a></p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <i class="fas fa-envelope text-[var(--color-accent)]"></i>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">Email: <a href="mailto:service@alhudamaintenance.com" class="text-[var(--text-dark)] font-medium hover:text-[var(--color-primary)] dark:text-white">service@alhudamaintenance.com</a></p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <i class="fas fa-clock text-[var(--color-accent)]"></i>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">Hours: Mon–Sat, 08:00 – 18:00</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <i class="fas fa-map-marker-alt text-[var(--color-accent)]"></i>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">Location: Wajir, next to ADC Market</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- M-Pesa Payment -->
+            <div class="p-4 bg-white rounded-2xl shadow-xl border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+              <h4 class="font-bold text-lg mb-2 text-[var(--color-primary)]">M-Pesa Payments</h4>
+              <div class="mpesa-payment p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                  <i class="fas fa-mobile-alt text-2xl"></i>
+                  <div>
+                    <div class="font-bold">Pay with M-Pesa</div>
+                    <div class="text-sm opacity-90">Till Number: 9082871</div>
+                  </div>
+                </div>
+                <div class="text-sm">
+                  <p class="mb-1">1. Go to M-Pesa on your phone</p>
+                  <p class="mb-1">2. Select "Lipa Na M-Pesa"</p>
+                  <p class="mb-1">3. Enter Till Number: <strong>9082871</strong></p>
+                  <p class="mb-0">4. Enter amount and your PIN</p>
+                </div>
+              </div>
+            </div>
+            
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-[var(--text-dark)] text-white py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <div class="text-2xl font-extrabold text-white">Al-Huda <span class="text-[var(--color-secondary)]">Auto</span></div>
+          <div class="text-sm mt-3 text-gray-400 max-w-[150px]">Your professional and reliable automotive service center.</div>
+          <div class="mt-6 text-xs text-gray-500">&copy; <span id="year"></span> Al-Huda Automotive.</div>
+        </div>
+
+        <div>
+          <h5 class="font-bold mb-3 text-gray-200">Navigation</h5>
+          <ul class="text-sm text-gray-400 space-y-2">
+            <li><a href="#home" class="hover:text-[var(--color-primary)] transition">Home</a></li>
+            <li><a href="#services" class="hover:text-[var(--color-primary)] transition">Services</a></li>
+            <li><a href="#pricing" class="hover:text-[var(--color-primary)] transition">Pricing</a></li>
+            <li><a href="#loyalty" class="hover:text-[var(--color-primary)] transition">Loyalty</a></li>
+            <li><a href="#customer-portal" class="hover:text-[var(--color-primary)] transition">My Garage</a></li>
+            <li><a href="#contact" class="hover:text-[var(--color-primary)] transition">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h5 class="font-bold mb-3 text-gray-200">Specialities</h5>
+          <ul class="text-sm text-gray-400 space-y-2">
+            <li>Wheel Alignment & Balancing</li>
+            <li>Engine Diagnostic Service</li>
+            <li>AC Service & Recharge</li>
+            <li>Premium Detailing</li>
+            <li>Fleet Maintenance Plans</li>
+          </ul>
+        </div>
+
+        <div>
+          <h5 class="font-bold mb-3 text-gray-200">Connect</h5>
+          <div class="flex items-center gap-3 mt-3">
+            <a aria-label="facebook" href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f text-xl"></i></a>
+            <a aria-label="instagram" href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram text-xl"></i></a>
+            <a aria-label="twitter" href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter text-xl"></i></a>
+            <a aria-label="whatsapp" href="https://wa.me/254745922528" target="_blank" class="text-gray-400 hover:text-white transition"><i class="fab fa-whatsapp text-xl"></i></a>
+          </div>
+          <a href="tel:+254745922528" class="inline-flex items-center gap-2 bg-white/10 px-4 py-2 mt-4 rounded-full text-sm font-semibold hover:bg-white/20 transition">
+            <i class="fas fa-phone"></i> Call Now
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- FLOATING BUTTONS -->
+    <a id="whatsapp-fab" class="whatsapp-fab" href="https://wa.me/254745922528?text=Hello%20Al-Huda%2C%20I%20need%20assistance" target="_blank" aria-label="Chat on WhatsApp">
+      <i class="fab fa-whatsapp text-3xl"></i>
+    </a>
+
+    <button id="chat-fab" class="chat-fab" aria-label="Open Live Chat">
+      <i class="fas fa-comments text-2xl"></i>
+    </button>
+
+    <!-- LIVE CHAT WIDGET -->
+    <div id="chat-widget" class="chat-widget">
+      <div class="bg-[var(--color-primary)] text-white p-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="font-bold">Al-Huda Support</h3>
+            <p class="text-sm opacity-90">We're online now</p>
+          </div>
+          <button id="close-chat" class="text-white hover:text-gray-200">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="flex-1 p-4 overflow-y-auto bg-gray-50 dark:bg-slate-700" id="chat-messages">
+        <div class="chat-message agent">
+          <p>Hello! Welcome to Al-Huda Automotive. How can we assist you today?</p>
+          <span class="text-xs opacity-70 block mt-1">10:00 AM</span>
+        </div>
+        <div class="chat-message customer">
+          <p>I need to book an oil change service</p>
+          <span class="text-xs opacity-70 block mt-1">10:01 AM</span>
+        </div>
+        <div class="chat-message agent">
+          <p>Great! We have available slots tomorrow. Would you like me to check specific times for you?</p>
+          <span class="text-xs opacity-70 block mt-1">10:01 AM</span>
+        </div>
+      </div>
+      
+      <div class="border-t border-gray-200 p-4 dark:border-slate-600">
+        <div class="flex gap-2">
+          <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)] dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+          <button id="send-chat" class="bg-[var(--color-primary)] text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-orange-700 transition">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICE DETAIL MODAL -->
+    <div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 transition-opacity duration-300">
+      <div class="bg-white rounded-2xl max-w-4xl w-full relative shadow-2xl p-6 md:p-8 transform transition-transform duration-300 scale-95 dark:bg-slate-800 dark:text-white max-h-[90vh] overflow-y-auto" id="service-modal-content">
+        <button id="close-service-modal" class="absolute right-4 top-4 text-gray-500 hover:text-[var(--color-accent)] transition dark:text-gray-400"><i class="fas fa-times text-xl"></i></button>
+        <div id="service-modal-body">
+          <!-- Content will be dynamically inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOKING MODAL -->
+    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 transition-opacity duration-300">
+      <div class="bg-white rounded-2xl max-w-2xl w-full relative shadow-2xl p-6 md:p-8 transform transition-transform duration-300 scale-95 dark:bg-slate-800 dark:text-white" id="modal-content">
+        <button id="close-modal" class="absolute right-4 top-4 text-gray-500 hover:text-[var(--color-accent)] transition dark:text-gray-400"><i class="fas fa-times text-xl"></i></button>
+        <h3 class="text-2xl font-bold mb-2 text-[var(--color-primary)]">Schedule Your Service</h3>
+        <p class="text-sm text-gray-600 mb-6 dark:text-gray-300">Choose your preferred time slot and service. We will confirm availability shortly!</p>
+
+        <form id="booking-form" class="space-y-4" novalidate>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <input id="b-name" class="p-3 border border-gray-300 rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white" placeholder="Full name" required minlength="2"/>
+              <div class="form-error" id="b-name-error">Please enter a valid name (minimum 2 characters)</div>
+            </div>
+            <div>
+              <input id="b-phone" class="p-3 border border-gray-300 rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white" placeholder="Phone (WhatsApp preferred)" required pattern="^(\+254|0)[17]\d{8}$"/>
+              <div class="form-error" id="b-phone-error">Please enter a valid Kenyan phone number</div>
+            </div>
+          </div>
+
+          <div>
+            <select id="b-service" required class="p-3 border border-gray-300 rounded-xl w-full dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+              <option value="" disabled selected>-- Select Service Type --</option>
+              <option>Wheel Alignment</option>
+              <option>Wheel Balancing</option>
+              <option>Oil & Filter Change</option>
+              <option>Engine Diagnostics</option>
+              <option>AC Recharge</option>
+              <option>Battery Check & Replacement</option>
+              <option>Tyre Replacement</option>
+              <option>Car Wash / Detailing</option>
+            </select>
+            <div class="form-error" id="b-service-error">Please select a service type</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <input id="b-date" type="date" class="p-3 border border-gray-300 rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white" required min=""/>
+              <div class="form-error" id="b-date-error">Please select a valid date</div>
+            </div>
+            <div>
+              <input id="b-time" type="time" class="p-3 border border-gray-300 rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white" required/>
+              <div class="form-error" id="b-time-error">Please select a valid time</div>
+            </div>
+          </div>
+
+          <div>
+            <textarea id="b-note" rows="3" class="p-3 border border-gray-300 rounded-xl w-full dark:bg-slate-700 dark:border-slate-600 dark:text-white" placeholder="Vehicle make, model, and any specific notes" minlength="5"></textarea>
+            <div class="form-error" id="b-note-error">Please provide vehicle details (minimum 5 characters)</div>
+          </div>
+
+          <!-- M-Pesa Payment Option -->
+          <div class="p-4 bg-green-50 rounded-xl border border-green-200 dark:bg-green-900/20 dark:border-green-800">
+            <div class="flex items-center gap-3 mb-3">
+              <i class="fas fa-mobile-alt text-green-600 text-xl"></i>
+              <div>
+                <div class="font-bold text-green-800 dark:text-green-300">Pay with M-Pesa</div>
+                <div class="text-sm text-green-700 dark:text-green-400">Till Number: 9082871</div>
+              </div>
+            </div>
+            <div class="text-sm text-green-700 dark:text-green-400">
+              You can pay securely with M-Pesa after booking confirmation
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="px-6 py-3 bg-[var(--color-primary)] rounded-full text-white font-semibold hover:bg-orange-700 transition">Confirm Booking</button>
+            <button type="button" id="book-cancel" class="px-6 py-3 bg-gray-200 rounded-full hover:bg-gray-300 transition text-gray-700 dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600">Cancel</button>
+          </div>
+
+          <p id="booking-feedback" class="text-sm text-green-600 hidden mt-4 font-medium p-3 bg-green-50 rounded-xl dark:bg-green-900/20 dark:text-green-400">
+            <i class="fas fa-check-circle mr-2"></i> Booking requested. We'll contact you via WhatsApp shortly to finalize!
+          </p>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+ <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    // Backend API Base URL - ***UPDATE THIS FOR PRODUCTION***
+    const API_BASE = 'https://your-production-domain.com/api'; // <--- UPDATED URL PLACEHOLDER
+    let authToken = null; // *** NO LONGER RELY ON LOCAL STORAGE INITIALLY ***
+    let currentUser = null;
+
+    // Check if user is logged in (using session storage or a check on page load if using cookies)
+    // For this example, we'll keep the basic local check but flag it as vulnerable:
+    authToken = localStorage.getItem('authToken'); // TEMPORARY VULNERABLE CHECK
+    currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null'); // TEMPORARY VULNERABLE CHECK
+
+
+    // Initialize AOS
+    AOS.init({
+      duration: 800,
+      easing: 'ease-in-out',
+      once: true
+    });
+
+    // ----- BACKEND INTEGRATION -----
+
+    // Customer Portal Authentication
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const otpForm = document.getElementById('otp-form');
+    const loginSection = document.getElementById('login-section');
+    const otpSection = document.getElementById('otp-section');
+
+    // Helper function for basic client-side validation
+    function validateRegistration(name, phone, email, password) {
+      if (!name || !phone || !email || !password || password.length < 6) {
+        alert('Please fill in all fields. Password must be at least 6 characters.');
+        return false;
+      }
+      return true;
+    }
+
+    // Register form - CONNECTED TO BACKEND
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const vehicle = document.getElementById('reg-vehicle').value.trim();
+      
+      if (!validateRegistration(name, phone, email, password)) return; // **NEW VALIDATION**
+
+      try {
+        const response = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, email, password, vehicle })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          // Show OTP section for verification
+          loginSection.classList.add('hidden');
+          otpSection.classList.remove('hidden');
+          // Store phone for verification
+          localStorage.setItem('pendingPhone', phone);
+          alert('Registration successful! Please check your phone for the verification code.');
+        } else {
+          alert('Registration failed: ' + (data.message || response.statusText));
+        }
+      } catch (error) {
+        alert('Registration error: Could not connect to the server.');
+      }
+    });
+
+    // OTP Verification - CONNECTED TO BACKEND
+    otpForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = localStorage.getItem('pendingPhone');
+      const code = Array.from(document.querySelectorAll('#otp-form input'))
+        .map(input => input.value)
+        .join('');
+
+      try {
+        const response = await fetch(`${API_BASE}/auth/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, code })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          // *** UPDATED: Storing token and user data in local storage (client-side) is inherently vulnerable (XSS).
+          // A true production app should use HttpOnly cookies managed by the backend.
+          // For demonstration, we keep local storage, but note the risk.
+          authToken = data.token;
+          currentUser = data.user;
+          localStorage.setItem('authToken', authToken); 
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+          localStorage.removeItem('pendingPhone');
+          
+          alert('Successfully signed in! Welcome to your garage.');
+          updateUIForLoggedInUser();
+        } else {
+          alert('Verification failed: ' + (data.message || response.statusText));
+        }
+      } catch (error) {
+        alert('Verification error: Could not connect to the server.');
+      }
+    });
+
+    // Login form - CONNECTED TO BACKEND
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('login-phone').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!phone || !password) { // **NEW VALIDATION**
+        alert('Please enter both phone and password.');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, password })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          // *** UPDATED: Same vulnerability note as OTP form.
+          authToken = data.token;
+          currentUser = data.user;
+          localStorage.setItem('authToken', authToken); 
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+          
+          alert('Login successful! Welcome back.');
+          updateUIForLoggedInUser();
+        } else {
+          alert('Login failed: ' + (data.message || response.statusText));
+        }
+      } catch (error) {
+        alert('Login error: Could not connect to the server.');
+      }
+    });
+
+    // Update UI when user is logged in
+    function updateUIForLoggedInUser() {
+      // Update customer portal to show user info
+      const portalElements = document.querySelectorAll('#customer-portal .customer-portal');
+      portalElements.forEach(el => {
+        el.innerHTML = `
+          <h3 class="text-2xl font-bold mb-6">Welcome, ${currentUser.name}!</h3>
+          <div class="space-y-4">
+            <div class="p-4 bg-white/10 rounded-lg">
+              <p class="font-semibold">Phone: ${currentUser.phone}</p>
+              <p class="font-semibold">Email: ${currentUser.email || 'Not provided'}</p>
+              <p class="font-semibold">Loyalty Tier: ${currentUser.loyaltyTier || 'Bronze'}</p>
+            </div>
+            <button onclick="logout()" class="w-full py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition">
+              Logout
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    // Logout function
+    function logout() {
+      authToken = null;
+      currentUser = null;
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('currentUser');
+      location.reload();
+    }
+
+    // Check if user is already logged in on page load
+    if (authToken && currentUser) {
+      updateUIForLoggedInUser();
+    }
+
+    // Booking form - CONNECTED TO BACKEND
+    const bookingForm = document.getElementById('booking-form');
+    if (bookingForm) {
+      bookingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!authToken) {
+          alert('Please login to book a service');
+          return;
+        }
+
+        const serviceType = document.getElementById('b-service').value;
+        const date = document.getElementById('b-date').value;
+        const time = document.getElementById('b-time').value;
+        const notes = document.getElementById('b-note').value;
+        const name = document.getElementById('b-name').value;
+        const phone = document.getElementById('b-phone').value;
+
+        // Map service type to service ID (this should ideally be fetched from the backend /api/services)
+        const serviceMap = {
+          'Wheel Alignment': 3,
+          'Wheel Balancing': 3,
+          'Oil & Filter Change': 2,
+          'Engine Diagnostics': 2,
+          'AC Recharge': 5,
+          'Car Wash / Detailing': 4
+        };
+
+        const serviceId = serviceMap[serviceType] || 2; 
+
+        try {
+          const response = await fetch(`${API_BASE}/bookings`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${authToken}`
+            },
+            body: JSON.stringify({
+              serviceId,
+              vehicle: { make: 'Unknown', model: 'Unknown' },
+              scheduledDate: date,
+              scheduledTime: time,
+              notes: `Customer: ${name}, Phone: ${phone}. ${notes}`
+            })
+          });
+
+          const data = await response.json();
+          
+          if (data.success) {
+            document.getElementById('booking-feedback').classList.remove('hidden');
+            setTimeout(() => {
+              closeModal();
+            }, 2000);
+          } else {
+            alert('Booking failed: ' + (data.message || response.statusText));
+          }
+        } catch (error) {
+          alert('Booking error: Could not connect to the server.');
+        }
+      });
+    }
+
+    // Service status check - CONNECTED TO BACKEND
+    const checkStatusBtn = document.getElementById('check-status');
+    const statusResult = document.getElementById('status-result');
+
+    checkStatusBtn && checkStatusBtn.addEventListener('click', async () => {
+      const trackingCode = document.getElementById('tracking-code').value;
+      if (trackingCode) {
+        if (!authToken) {
+          statusResult.innerHTML = `
+            <div class="p-3 bg-yellow-50 rounded-lg border border-yellow-200 text-yellow-700">
+              Please login to check service status
+            </div>
+          `;
+          statusResult.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/bookings/my-bookings`, {
+            headers: {
+              'Authorization': `Bearer ${authToken}`
+            }
+          });
+
+          const data = await response.json();
+          
+          if (data.success) {
+            // *** UPDATED: Find booking strictly by ID, not just the first one ***
+            const booking = data.bookings.find(b => b.id == trackingCode); 
+            
+            if (booking) {
+              statusResult.innerHTML = `
+                <div class="p-3 bg-green-50 rounded-lg border border-green-200 text-green-700">
+                  <div class="font-medium">Service: ${booking.serviceDetails?.name || 'Unknown Service'}</div>
+                  <div class="text-sm mt-1">Status: ${booking.status.toUpperCase()}</div>
+                  <div class="text-sm">Scheduled: ${new Date(booking.scheduledDate).toLocaleDateString()} at ${booking.scheduledTime}</div>
+                </div>
+              `;
+            } else {
+              statusResult.innerHTML = `
+                <div class="p-3 bg-red-50 rounded-lg border border-red-200 text-red-700">
+                  No booking found with ID: ${trackingCode}
+                </div>
+              `;
+            }
+          } else {
+            statusResult.innerHTML = `
+              <div class="p-3 bg-red-50 rounded-lg border border-red-200 text-red-700">
+                Error checking status: ${data.message || 'Server error'}
+              </div>
+            `;
+          }
+          statusResult.classList.remove('hidden');
+        } catch (error) {
+          statusResult.innerHTML = `
+            <div class="p-3 bg-red-50 rounded-lg border border-red-200 text-red-700">
+              Network Error: Could not reach API.
+            </div>
+          `;
+          statusResult.classList.remove('hidden');
+        }
+      } else {
+        statusResult.innerHTML = `
+          <div class="p-3 bg-red-50 rounded-lg border border-red-200 text-red-700">
+            Please enter a service code
+          </div>
+        `;
+        statusResult.classList.remove('hidden');
+      }
+    });
+// ... (The rest of the original frontend functionality remains the same)
+    // ----- ORIGINAL FRONTEND FUNCTIONALITY (UNCHANGED) -----
+
+    // Live Chat Functionality
+    const chatFab = document.getElementById('chat-fab');
+    const chatWidget = document.getElementById('chat-widget');
+    const closeChat = document.getElementById('close-chat');
+    const chatInput = document.getElementById('chat-input');
+    const sendChat = document.getElementById('send-chat');
+    const chatMessages = document.getElementById('chat-messages');
+
+    chatFab.addEventListener('click', () => {
+      chatWidget.classList.toggle('active');
+    });
+
+    closeChat.addEventListener('click', () => {
+      chatWidget.classList.remove('active');
+    });
+
+    sendChat.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    function sendMessage() {
+      const message = chatInput.value.trim();
+      if (message) {
+        // Add user message
+        const userMessage = document.createElement('div');
+        userMessage.className = 'chat-message customer';
+        userMessage.innerHTML = `
+          <p>${message}</p>
+          <span class="text-xs opacity-70 block mt-1">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+        `;
+        chatMessages.appendChild(userMessage);
+        
+        // Clear input
+        chatInput.value = '';
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        // Simulate agent response after 1-2 seconds
+        setTimeout(() => {
+          const responses = [
+            "I can help you with that! What's your vehicle model?",
+            "We have slots available tomorrow. Would you like to book?",
+            "Our team will get back to you shortly with more details.",
+            "You can also book directly through our website.",
+            "Would you like me to connect you with our service manager?"
+          ];
+          const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+          
+          const agentMessage = document.createElement('div');
+          agentMessage.className = 'chat-message agent';
+          agentMessage.innerHTML = `
+            <p>${randomResponse}</p>
+            <span class="text-xs opacity-70 block mt-1">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+          `;
+          chatMessages.appendChild(agentMessage);
+          
+          // Scroll to bottom
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        }, 1000 + Math.random() * 1000);
+      }
+    }
+
+    // Test Reminder System
+    const testReminder = document.getElementById('test-reminder');
+    testReminder.addEventListener('click', () => {
+      alert('Test reminder sent! Check your phone for SMS/WhatsApp.');
+    });
+
+    // Inventory Management - Reorder Buttons
+    document.querySelectorAll('.inventory-card button').forEach(button => {
+      button.addEventListener('click', (e) => {
+        const item = e.target.closest('.inventory-card').querySelector('h3').textContent;
+        alert(`Reorder request sent for: ${item}`);
+      });
+    });
+
+    // Appointment Reminder Toggles
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+      checkbox.addEventListener('change', (e) => {
+        const setting = e.target.closest('.flex.items-center.justify-between').querySelector('.font-semibold').textContent;
+        const status = e.target.checked ? 'enabled' : 'disabled';
+        console.log(`${setting} ${status}`);
+      });
+    });
+
+    // Service Detail Modal
+    const serviceModal = document.getElementById('service-modal');
+    const serviceModalContent = document.getElementById('service-modal-content');
+    const serviceModalBody = document.getElementById('service-modal-body');
+    const closeServiceModal = document.getElementById('close-service-modal');
+
+    // Service detail data (unchanged)
+    const serviceDetails = {
+      // ... your existing serviceDetails object remains exactly the same ...
+      fuel: {
+        title: "Fuel & LPG Station",
+        image: "https://images.unsplash.com/photo-1629919722563-2c8e6f90c8e1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+        description: "Our fuel station offers premium quality fuels and certified LPG services with trained safety attendants.",
+        features: [
+          "Regular & Premium Unleaded Petrol",
+          "High-Quality Diesel",
+          "Certified LPG Cylinder Refills",
+          "Trained Safety Attendants",
+          "Mobile & Card Payments Accepted",
+          "24/7 Security Monitoring"
+        ],
+        pricing: [
+          { type: "Unleaded Petrol", price: "KSh 180.50/L" },
+          { type: "Premium Unleaded", price: "KSh 195.00/L" },
+          { type: "Diesel", price: "KSh 165.80/L" },
+          { type: "LPG Refill (6kg)", price: "KSh 1,200" }
+        ]
+      },
+      diagnostics: {
+        title: "Engine Service & Diagnostics",
+        image: "https://images.unsplash.com/photo-1565689228803-22a5fe1e1d14?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+        description: "Comprehensive engine diagnostics and repair services using state-of-the-art equipment.",
+        features: [
+          "Computerized Engine Diagnostics",
+          "Emissions Testing",
+          "Performance Tuning",
+          "Electrical System Analysis",
+          "Fuel System Service",
+          "Exhaust System Repair"
+        ],
+        pricing: [
+          { type: "Basic Diagnostic Scan", price: "KSh 1,500" },
+          { type: "Comprehensive Diagnostics", price: "KSh 3,500" },
+          { type: "Engine Tune-up", price: "KSh 4,000" },
+          { type: "Full Service Package", price: "KSh 12,000" }
+        ]
+      },
+      tyres: {
+        title: "Tyre & Alignment Center",
+        image: "https://images.unsplash.com/photo-1550565118-3a14e8d0386f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+        description: "Complete tyre services including sales, fitting, alignment, and balancing.",
+        features: [
+          "4-Wheel Laser Alignment",
+          "Computerized Wheel Balancing",
+          "Tyre Rotation Services",
+          "Puncture Repair",
+          "Major Brand Tyres Available",
+          "Tyre Pressure Monitoring"
+        ],
+        pricing: [
+          { type: "Wheel Alignment", price: "KSh 2,500" },
+          { type: "Wheel Balancing", price: "KSh 1,500" },
+          { type: "Tyre Rotation", price: "KSh 800" },
+          { type: "Tyre Change (per tyre)", price: "KSh 300" }
+        ]
+      },
+      parts: {
+        title: "Genuine Parts Shop",
+        image: "https://images.unsplash.com/photo-1603712610496-5362a2c93c90?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+        description: "High-quality OEM and trusted aftermarket parts with warranty protection.",
+        features: [
+          "Genuine OEM Parts",
+          "Quality Aftermarket Options",
+          "Batteries & Electrical Components",
+          "Filters, Fluids & Belts",
+          "Brake System Components",
+          "Suspension Parts"
+        ],
+        pricing: [
+          { type: "Oil Filter", price: "From KSh 800" },
+          { type: "Air Filter", price: "From KSh 1,200" },
+          { type: "Brake Pads (set)", price: "From KSh 4,500" },
+          { type: "Car Battery", price: "From KSh 8,000" }
+        ]
+      },
+      wash: {
+        title: "Premium Wash & Detailing",
+        image: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+        description: "Professional car wash and detailing services to restore your vehicle's shine.",
+        features: [
+          "Express Exterior Wash",
+          "Interior Deep Cleaning",
+          "Paint Protection & Polish",
+          "Leather Conditioning",
+          "Engine Bay Cleaning",
+          "Odor Elimination"
+        ],
+        pricing: [
+          { type: "Express Wash", price: "KSh 800" },
+          { type: "Full Detailing", price: "KSh 3,500" },
+          { type: "Interior Deep Clean", price: "KSh 2,500" },
+          { type: "Premium Package", price: "KSh 5,000" }
+        ]
+      },
+      ac: {
+        title: "AC Service & Maintenance",
+        image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+        description: "Expert air conditioning system inspection, repair, and maintenance services.",
+        features: [
+          "AC System Diagnostics",
+          "Refrigerant Recharge",
+          "Leak Detection & Repair",
+          "Compressor Service",
+          "System Flushing",
+          "Climate Control Calibration"
+        ],
+        pricing: [
+          { type: "AC Recharge", price: "KSh 3,800" },
+          { type: "Leak Detection", price: "KSh 1,500" },
+          { type: "Compressor Service", price: "From KSh 6,000" },
+          { type: "Full AC Service", price: "KSh 8,500" }
+        ]
+      },
+      minimart: {
+        title: "Al-Huda Mini-Mart",
+        image: "https://images.unsplash.com/photo-1601593346740-925612772716?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+        description: "Convenient shopping for snacks, drinks, and automotive essentials while you wait for your vehicle service.",
+        features: [
+          "Fresh Snacks & Beverages",
+          "Car Care Products & Accessories",
+          "Emergency Roadside Kits",
+          "Mobile Phone Accessories",
+          "Basic Automotive Supplies",
+          "Convenience Items"
+        ],
+        pricing: [
+          { type: "Bottled Water", price: "KSh 50" },
+          { type: "Soft Drinks", price: "KSh 80-120" },
+          { type: "Snacks & Chips", price: "KSh 100-200" },
+          { type: "Car Air Freshener", price: "KSh 300" }
+        ]
+      }
+    };
+
+    // Service detail buttons
+    document.querySelectorAll('.service-detail-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const serviceKey = e.target.getAttribute('data-service');
+        openServiceModal(serviceKey);
+      });
+    });
+
+    function openServiceModal(serviceKey) {
+      const service = serviceDetails[serviceKey];
+      if (!service) return;
+
+      serviceModalBody.innerHTML = `
+        <h3 class="text-3xl font-bold mb-4 text-[var(--color-primary)]">${service.title}</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div>
+            <img src="${service.image}" alt="${service.title}" class="w-full rounded-2xl mb-4 object-cover h-64">
+            <p class="text-gray-600 dark:text-gray-300 mb-6">${service.description}</p>
+            <div class="mb-6">
+              <h4 class="text-xl font-bold mb-3 dark:text-white">Service Features</h4>
+              <ul class="space-y-2">
+                ${service.features.map(feature => `
+                  <li class="flex items-center gap-2">
+                    <i class="fas fa-check text-green-500"></i>
+                    <span class="dark:text-gray-300">${feature}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="bg-gray-50 rounded-2xl p-6 dark:bg-slate-700">
+              <h4 class="text-xl font-bold mb-4 dark:text-white">Pricing</h4>
+              <div class="space-y-4">
+                ${service.pricing.map(item => `
+                  <div class="flex justify-between items-center p-3 bg-white rounded-xl dark:bg-slate-600">
+                    <span class="font-medium dark:text-white">${item.type}</span>
+                    <span class="font-bold text-[var(--color-primary)]">${item.price}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <button class="w-full mt-6 py-3 bg-[var(--color-primary)] text-white font-semibold rounded-xl hover:bg-orange-700 transition" onclick="openBookingModal('${service.title}')">
+                Book This Service
+              </button>
+            </div>
+            
+                        <div class="mt-6 p-4 bg-green-50 rounded-xl border border-green-200 dark:bg-green-900/20 dark:border-green-800">
+              <div class="flex items-center gap-3 mb-3">
+                <i class="fas fa-mobile-alt text-green-600 text-xl"></i>
+                <div>
+                  <div class="font-bold text-green-800 dark:text-green-300">Pay with M-Pesa</div>
+                  <div class="text-sm text-green-700 dark:text-green-400">Till Number: 9082871</div>
+                </div>
+              </div>
+              <div class="text-sm text-green-700 dark:text-green-400">
+                Secure M-Pesa payments accepted for all services
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      serviceModal.classList.add('flex');
+      serviceModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      
+      setTimeout(() => {
+        serviceModalContent.classList.remove('scale-95');
+      }, 50);
+    }
+
+    function closeServiceModalFunc() {
+      serviceModalContent.classList.add('scale-95');
+      setTimeout(() => {
+        serviceModal.classList.add('hidden');
+        serviceModal.classList.remove('flex');
+        document.body.style.overflow = 'auto';
+      }, 300);
+    }
+
+    closeServiceModal.addEventListener('click', closeServiceModalFunc);
+    serviceModal.addEventListener('click', (e) => {
+      if (e.target === serviceModal) closeServiceModalFunc();
+    });
+
+    // Helper function to open booking modal with service pre-selected
+    function openBookingModal(serviceName) {
+      closeServiceModalFunc();
+      setTimeout(() => {
+        openModal();
+        const serviceSelect = document.getElementById('b-service');
+        if (serviceSelect) {
+          serviceSelect.value = serviceName;
+        }
+      }, 350);
+    }
+
+    // Rest of the existing functionality (header, navigation, modals, etc.)
+    // Security features
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      return false;
+    });
+
+    document.addEventListener('selectstart', function(e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // Set current year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Set minimum date for booking forms
+    const today = new Date().toISOString().split('T')[0];
+    const bDateInput = document.getElementById('b-date');
+    if (bDateInput) bDateInput.min = today;
+
+    // Dark mode toggle
+    const darkModeToggle = document.createElement('button');
+    darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+    darkModeToggle.className = 'fixed bottom-24 left-5 z-50 w-12 h-12 rounded-full bg-gray-800 text-white shadow-lg flex items-center justify-center hover:bg-gray-700 transition';
+    darkModeToggle.title = 'Toggle Dark Mode';
+    document.body.appendChild(darkModeToggle);
+
+    darkModeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      if (document.documentElement.classList.contains('dark')) {
+        darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        localStorage.setItem('theme', 'light');
+      }
+    });
+
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+
+    // Header and mobile menu functionality
+    const header = document.getElementById('site-header');
+    const hambtn = document.getElementById('hambtn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    const toggleMobileMenu = (forceClose = false) => {
+      if (forceClose || !mobileMenu.classList.contains('hidden')) {
+        mobileMenu.classList.add('hidden');
+        hambtn.querySelector('i').classList.remove('fa-times');
+        hambtn.querySelector('i').classList.add('fa-bars');
+      } else {
+        mobileMenu.classList.remove('hidden');
+        hambtn.querySelector('i').classList.remove('fa-bars');
+        hambtn.querySelector('i').classList.add('fa-times');
+      }
+    };
+
+    hambtn && hambtn.addEventListener('click', () => toggleMobileMenu());
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Smooth scroll for internal links & closing mobile menu
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = a.getAttribute('href');
+        if (target && target.startsWith('#')) {
+          e.preventDefault();
+          const el = document.querySelector(target);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          toggleMobileMenu(true);
+        }
+      });
+    });
+
+    // Booking modal functionality
+    const modal = document.getElementById('modal');
+    const modalContent = document.getElementById('modal-content');
+    const openBookingBtns = [
+      document.getElementById('open-booking'),
+      document.getElementById('open-booking-hero'),
+      document.getElementById('book-service-2')
+    ].filter(Boolean);
+    const closeModalBtn = document.getElementById('close-modal');
+    const bookCancelBtn = document.getElementById('book-cancel');
+
+    const openModal = () => {
+      modal.classList.add('flex');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        modalContent.classList.remove('scale-95');
+      }, 50);
+    };
+
+    const closeModal = () => {
+      modalContent.classList.add('scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = 'auto';
+        const bookingFeedback = document.getElementById('booking-feedback');
+        if (bookingFeedback) bookingFeedback.classList.add('hidden');
+      }, 300);
+    };
+
+    openBookingBtns.forEach(btn => btn.addEventListener('click', openModal));
+    closeModalBtn && closeModalBtn.addEventListener('click', closeModal);
+    bookCancelBtn && bookCancelBtn.addEventListener('click', closeModal);
+    
+    modal && modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  </script>
+</body>
+</html>
